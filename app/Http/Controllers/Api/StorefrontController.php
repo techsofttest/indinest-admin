@@ -37,6 +37,7 @@ class StorefrontController extends Controller
     private function productPayload(Product $product): array
     {
         $inStockVariants = $product->variants->filter(fn ($variant) => (int) $variant->stock > 0);
+        $outOfStockVariants = $product->variants->filter(fn ($variant) => (int) $variant->stock <= 0);
         $variant = $inStockVariants->first();
         $price = $variant ? (float) $variant->selling_price : 0.0;
         $reviews = $product->reviews;
@@ -67,6 +68,7 @@ class StorefrontController extends Controller
             'rating' => $rating,
             'review_count' => $reviews->count(),
             'variants' => $inStockVariants->map(fn ($variant) => $this->variantPayload($variant))->values(),
+            'out_of_stock_variants' => $outOfStockVariants->map(fn ($variant) => $this->variantPayload($variant))->values(),
             'description' => $product->description,
             'size_chart' => $product->size_chart,
             'key_features' => $product->key_features,
